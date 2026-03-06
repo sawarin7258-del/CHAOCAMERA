@@ -1,70 +1,54 @@
-// src/App.jsx
 import { useState } from "react";
+import { font } from "./styles";
+
+// Components
 import Navbar from "./components/Navbar";
-import Home from "./pages/Home";
-import Products from "./pages/Products";
+
+// Pages
+import Home          from "./pages/Home";
+import Products      from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
-import DatePicker from "./pages/DatePicker";
-import Cart from "./pages/Cart";
-import Checkout from "./pages/Checkout";
-import "./App.css";
+import DatePicker    from "./pages/DatePicker";
+import Cart          from "./pages/Cart";
+import Checkout      from "./pages/Checkout";
+import Tracking      from "./pages/Tracking";
+import Account       from "./pages/Account";
+import Login         from "./pages/Login";
+import Register      from "./pages/Register";
+import Guide         from "./pages/Guide";
 
 export default function App() {
-  const [page, setPage] = useState("home");
-  const [pageData, setPageData] = useState({});
+  const [page,      setPage]      = useState("home");
+  const [pageData,  setPageData]  = useState({});
   const [cartItems, setCartItems] = useState([]);
 
-  const onNav = (p, data = {}) => {
-    setPage(p);
+  const onNav = (newPage, data = {}) => {
+    setPage(newPage);
     setPageData(data);
     window.scrollTo(0, 0);
   };
 
-  const cartCount = cartItems.reduce((s, i) => s + i.qty, 0);
+  const renderPage = () => {
+    switch (page) {
+      case "home":      return <Home onNav={onNav} />;
+      case "products":  return <Products onNav={onNav} filterTypeInit={pageData.filterType} />;
+      case "detail":    return <ProductDetail camera={pageData.camera} onNav={onNav} setCartItems={setCartItems} />;
+      case "datepicker":return <DatePicker camera={pageData.camera} onNav={onNav} setCartItems={setCartItems} />;
+      case "cart":      return <Cart cartItems={cartItems} setCartItems={setCartItems} onNav={onNav} />;
+      case "checkout":  return <Checkout cartItems={cartItems} onNav={onNav} />;
+      case "tracking":  return <Tracking onNav={onNav} />;
+      case "account":   return <Account onNav={onNav} />;
+      case "login":     return <Login onNav={onNav} />;
+      case "register":  return <Register onNav={onNav} />;
+      case "guide":     return <Guide onNav={onNav} />;
+      default:          return <Home onNav={onNav} />;
+    }
+  };
 
   return (
-    <div style={{ minHeight: "100vh", background: "linear-gradient(135deg, #3a3d6b 0%, #2d3047 50%, #252840 100%)", fontFamily: "'Sarabun', 'Noto Sans Thai', sans-serif" }}>
-      <Navbar onNav={onNav} cartCount={cartCount} />
-
-      {page === "home" && <Home onNav={onNav} />}
-
-      {page === "products" && (
-        <Products
-          onNav={onNav}
-          filterTypeInit={pageData.filterType || ""}
-        />
-      )}
-
-      {page === "detail" && (
-        <ProductDetail
-          camera={pageData.camera}
-          onNav={onNav}
-          setCartItems={setCartItems}
-        />
-      )}
-
-      {page === "datepicker" && (
-        <DatePicker
-          camera={pageData.camera}
-          onNav={onNav}
-          setCartItems={setCartItems}
-        />
-      )}
-
-      {page === "cart" && (
-        <Cart
-          cartItems={cartItems}
-          setCartItems={setCartItems}
-          onNav={onNav}
-        />
-      )}
-
-      {page === "checkout" && (
-        <Checkout
-          cartItems={cartItems}
-          onNav={onNav}
-        />
-      )}
+    <div style={{ fontFamily: font, background: "#1e2032", minHeight: "100vh" }}>
+      <Navbar onNav={onNav} cartCount={cartItems.length} page={page} />
+      {renderPage()}
     </div>
   );
 }
